@@ -204,6 +204,25 @@ export async function initDatabase() {
     
     // Seed initial characters and levels if database is empty
     await seedInitialData();
+
+    // Ensure achievements table exists
+    const achievementsSchema = isPostgres
+      ? `CREATE TABLE IF NOT EXISTS achievements (
+          id SERIAL PRIMARY KEY,
+          name VARCHAR(255) NOT NULL,
+          description TEXT,
+          icon VARCHAR(255),
+          criteria TEXT NOT NULL
+        );`
+      : `CREATE TABLE IF NOT EXISTS achievements (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          description TEXT,
+          icon TEXT,
+          criteria TEXT NOT NULL
+        );`;
+    await query(achievementsSchema);
+
     // Seed default achievements
     await seedAchievements();
   } catch (err) {
